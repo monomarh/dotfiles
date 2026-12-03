@@ -9,6 +9,10 @@ git clone https://github.com/monomarh/dotfiles.git ~/.dotfiles
 ~/.dotfiles/install.sh git zsh nvim tmux pi
 ```
 
+Invoke it through `bash` (`bash install.sh ...`) on hosts without
+`/usr/bin/env`, e.g. Termux, where the `#!/usr/bin/env bash` shebang cannot
+resolve.
+
 The script checks required packages first. If anything is missing, it prints the install command for your platform and exits without touching configs.
 
 ## Supported platforms
