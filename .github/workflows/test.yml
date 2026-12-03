@@ -15,98 +15,30 @@ jobs:
         include:
           - name: ubuntu (apt)
             image: ubuntu:24.04
-            prep: apt-get update && apt-get install -y bash ca-certificates
+            prep: apt-get update && apt-get install -y bash ca-certificates git curl
           - name: fedora (dnf)
             image: fedora:41
-            prep: dnf install -y bash ca-certificates
+            prep: dnf install -y bash ca-certificates git curl
           - name: alpine (apk)
             image: alpine:3.20
-            prep: apk add --no-cache bash ca-certificates shadow
+            prep: apk add --no-cache bash ca-certificates git curl shadow
           - name: termux (pkg)
             image: termux/termux-docker:x86_64
             termux: "1"
-            prep: pkg update -y && pkg install -y bash ca-certificates
-    container:
-      image: ${{ matrix.image }}
-      env:
-        TERMUX_VERSION: ${{ matrix.termux }}
+            prep: pkg update -y && pkg install -y bash ca-certificates git curl
     steps:
       - uses: actions/checkout@v4
 
-      - name: Prepare container
-        run: ${{ matrix.prep }}
-
-      - name: Missing-deps check + install via suggested command
-        shell: bash
+      # No `container:` here on purpose — GitHub injects its own glibc Node
+      # into container jobs, which Alpine/Termux images cannot execute.
+      - name: Test in ${{ matrix.image }}
         run: |
-          set -euo pipefail
-          out="$(./install.sh git zsh nvim tmux pi 2>&1 || true)"
-          echo "$out"
-          if echo "$out" | grep -q "missing packages"; then
-            cmd="$(echo "$out" | tail -n1 | sed 's/^  //')"
-            echo "==> running suggested command: $cmd"
-            eval "$cmd"
-          fi
+          docker run --rm \
+            -e TERMUX_VERSION='${{ matrix.termux }}' \
+            -v "$PWD:/src" -w /src \
+            --entrypoint sh \
+            '${{ matrix.image }}' \
+            -c '${{ matrix.prep }} && bash scripts/ci-run.sh'
 
-      - name: Run all module installs
-        shell: bash
-        run: ./install.sh git zsh nvim tmux pi
-
-      - name: Verify
-        shell: bash
-        run: |
-          set -euo pipefail
-          test -L ~/.gitconfig
-          test -x ~/.local/bin/bat
-          test -x ~/.local/bin/diff-so-fancy
-          ~/.local/bin/bat --version
-          test -d ~/.oh-my-zsh
-          test -d modules/zsh/plugins/zsh-autosuggestions/.git
-          test -d modules/zsh/plugins/zsh-syntax-highlighting/.git
-          test -L ~/.zshrc
-          test -L ~/.zsh_aliases
-          test -L ~/.zsh_functions
-          test -L ~/.tmux.conf
-          test -L ~/.config/nvim
-          test -f ~/.config/nvim/init.lua
-          command -v pi
-          test -L ~/.pi/agent/AGENTS.md
-
-  macos:
-    name: macos-arm64 (brew)
-    runs-on: macos-14
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Install missing deps via suggested command
-        run: |
-          set -euo pipefail
-          out="$(./install.sh git zsh nvim tmux pi 2>&1 || true)"
-          echo "$out"
-          if echo "$out" | grep -q "missing packages"; then
-            cmd="$(echo "$out" | tail -n1 | sed 's/^  //')"
-            echo "==> running suggested command: $cmd"
-            eval "$cmd"
-          fi
-
-      - name: Run all module installs
-        run: ./install.sh git zsh nvim tmux pi
-
-      - name: Verify
-        run: |
-          set -euo pipefail
-          test -L ~/.gitconfig
-          test -x ~/.local/bin/bat
-          test -x ~/.local/bin/diff-so-fancy
-          ~/.local/bin/bat --version
-          test -d ~/.oh-my-zsh
-          test -d modules/zsh/plugins/zsh-autosuggestions/.git
-          test -d modules/zsh/plugins/zsh-syntax-highlighting/.git
-          test -L ~/.zshrc
-          test -L ~/.zsh_aliases
-          test -L ~/.zsh_functions
-          test -L ~/.tmux.conf
-          test -L ~/.config/nvim
-          test -f ~/.config/nvim/init.lua
-          command -v pi
-          test -L ~/.pi/agent/AGENTS.md
+  # macos job disabled for now: GitHub macOS runners ship bash 3.2, which
+  # install.sh does not target yet.
