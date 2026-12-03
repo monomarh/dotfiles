@@ -17,7 +17,6 @@ alias gi="git checkout"
 alias gd="git diff"
 alias gds="git diff --staged"
 
-### SOME HELPFUL ###
 alias copy='xclip -in -selection clipboard'
 alias catc='pygmentize -g'
 alias xo='xdg-open'
@@ -30,8 +29,3 @@ alias dcc="docker compose "
 alias dcrm="dc ps -a | grep -E 'Exited ((127|100|1))' | awk '{print $1}' | xargs docker rm"
 ### FZF with bat
 alias fzb="fzf --height 40% --layout reverse --info inline --border --preview 'bat --style=numbers --color=always --line-range :500 {}'"
-### SOME HELPFUL ###
-
-### Openvpn3
-alias itrap="xdg-settings set default-web-browser microsoft-edge.desktop && openvpn3 session-start -c itransition && xdg-settings set default-web-browser google-chrome.desktop"
-alias itrad="openvpn3 sessions-list | grep -ioP '/net/openvpn/v3/sessions/\w+' | xargs -I{} openvpn3 session-manage --path {} --disconnect"

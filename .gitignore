@@ -1,8 +1,9 @@
+# OS
+.DS_Store
+
+# zsh plugins are cloned at install time
+modules/zsh/plugins/*
 !modules/zsh/plugins/.gitkeep
 
-# Oh-my-zsh plugins destination
-modules/zsh/plugins/*
+# zsh completion cache
 modules/zsh/configs/.zcompdump*
-
-# bubletea logs
-output.log

@@ -2,8 +2,7 @@ umask 022
 
 # Path to your oh-my-zsh installation.
 export ZSH="$HOME/.oh-my-zsh"
-export TERM=xterm-color
-export PATH=~/.local/bin:$HOME/.composer/vendor/bin:/usr/local/go/bin:$PATH
+export PATH=~/.local/bin:$PATH
 
 ZSH_CUSTOM="$HOME"/.dotfiles/modules/zsh/
 
@@ -16,7 +15,6 @@ plugins=(
   git
   zsh-syntax-highlighting
   zsh-autosuggestions
-  vi-mode
   web-search
   colored-man-pages
 )
@@ -29,6 +27,7 @@ source ~/.zsh_aliases && source ~/.zsh_functions
 [ -f /etc/profile.d/bash_completion.sh ] && source /etc/profile.d/bash_completion.sh
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
 
-export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+# export NVM_DIR="$HOME/.nvm"
+# [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+# [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+

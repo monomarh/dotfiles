@@ -118,3 +118,22 @@ function drmi() {
 
   [ -n "$cid" ] && echo "$cid" | xargs docker rmi
 }
+
+### Age helpers
+decrypt() {
+  age -d -i ~/.ssh/nixos_secrets -o - "$1" > "$1.txt"
+}
+
+encrypt() {
+  if [[ ! -f "$1.txt" ]]; then
+    echo "Файла нет, секреты просто затрутся" >&2
+    return 1
+  fi
+
+  if [[ ! -f ".age-recipients" ]]; then
+    echo "Файла с ключами нету" >&2
+    return 1
+  fi
+
+  cat "$1.txt" | age -a -e -R .age-recipients -o - - > "$1"
+}
