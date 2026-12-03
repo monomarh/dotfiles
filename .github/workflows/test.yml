@@ -24,21 +24,41 @@ jobs:
             prep: apk add --no-cache bash ca-certificates git curl shadow
           - name: termux (pkg)
             image: termux/termux-docker:x86_64
-            termux: "1"
-            prep: pkg update -y && pkg install -y bash ca-certificates git curl
+            termux: true
     steps:
       - uses: actions/checkout@v4
 
       # No `container:` here on purpose — GitHub injects its own glibc Node
-      # into container jobs, which Alpine/Termux images cannot execute.
+      # into container jobs, which Alpine cannot execute.
       - name: Test in ${{ matrix.image }}
+        if: ${{ !matrix.termux }}
         run: |
           docker run --rm \
-            -e TERMUX_VERSION='${{ matrix.termux }}' \
             -v "$PWD:/src" -w /src \
             --entrypoint sh \
             '${{ matrix.image }}' \
             -c '${{ matrix.prep }} && bash scripts/ci-run.sh'
 
-  # macos job disabled for now: GitHub macOS runners ship bash 3.2, which
-  # install.sh does not target yet.
+      # termux-docker keeps its own entrypoint: as root it execs `su` into the
+      # termux user, and `pkg` aborts when run as root. So the command goes in
+      # as arguments and the entrypoint drops privileges for us.
+      # /src is owned by the runner uid, so copy it somewhere writable first
+      # (install.sh clones zsh plugins into the work tree).
+      - name: Test in ${{ matrix.image }}
+        if: ${{ matrix.termux }}
+        run: |
+          docker run --rm \
+            -v "$PWD:/src:ro" \
+            '${{ matrix.image }}' \
+            sh -c '
+              set -e
+              pkg update -y
+              pkg install -y bash ca-certificates git curl
+              d="$(mktemp -d)"
+              cp -a /src/. "$d"
+              cd "$d"
+              bash scripts/ci-run.sh
+            '
+
+  # Disabled: GitHub macOS runners ship bash 3.2, which install.sh does not
+  # target yet.
